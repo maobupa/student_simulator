@@ -1,0 +1,14 @@
+# Core dependencies
+openai>=1.0.0,<2.0.0
+flask==3.0.3
+flask-cors==5.0.0
+python-dotenv==1.0.1
+
+# Optional but recommended
+requests==2.31.0
+numpy==1.26.4
+pandas==2.2.1
+
+# Development/testing (optional)
+# pytest==8.1.1
+# black==24.3.0

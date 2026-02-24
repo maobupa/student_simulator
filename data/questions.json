@@ -1,0 +1,85 @@
+{
+    "categories": [
+      {
+        "name": "Foundations of Probability",
+        "questions": [
+          {
+            "difficulty": "Easy",
+            "question": "What is a sample space in probability, and how is it related to an event?",
+            "answer": "A sample space S is the set of all possible outcomes of a random experiment. An event E is any subset of S. For example, rolling two dice has S = 36 possible ordered pairs, and E = 'sum = 7' includes the 6 combinations that sum to 7."
+          },
+          {
+            "difficulty": "Median",
+            "question": "You roll two fair six-sided dice. (1) What is the sample space size? (2) What is the probability that the sum is 7? (3) What is the probability that at least one die shows 1?",
+            "answer": "Sample space size: 36. P(sum=7)=6/36=1/6. P(at least one 1)=1−P(no 1)=1−(5/6)^2=11/36."
+          },
+          {
+            "difficulty": "Difficult",
+            "question": "An online system randomly assigns one of five server nodes to each request. A failure event occurs when a request is assigned to a faulty node. (1) Define the sample space and failure event. (2) If each node is equally likely, what is the probability of failure? (3) If one node handles twice as many requests as others, how does the probability change?",
+            "answer": "Sample space: {Node1,…,Node5}. Event: request→faulty node. If all equally likely: P(failure)=1/5. If one node is twice as likely: weighted probabilities → P(failure)=2/(2+4)=1/3 if that node is faulty. Shows how non-uniformity changes probabilities."
+          }
+        ]
+      },
+      {
+        "name": "Core Rules and Relationships",
+        "questions": [
+          {
+            "difficulty": "Easy",
+            "question": "Explain the difference between mutually exclusive and independent events. Can two events be both?",
+            "answer": "Mutually exclusive events cannot occur together (P(A∩B)=0). Independent events do not affect each other (P(A∩B)=P(A)P(B)). They cannot both hold unless one event has probability 0."
+          },
+          {
+            "difficulty": "Median",
+            "question": "In a deck of 52 cards, let A = 'draw a heart' and B = 'draw a king'. Compute P(A), P(B), P(A∩B), and determine if A and B are independent.",
+            "answer": "P(A)=13/52=1/4; P(B)=4/52=1/13; P(A∩B)=1/52. Since (1/4)*(1/13)=1/52, A and B are independent."
+          },
+          {
+            "difficulty": "Difficult",
+            "question": "A web service experiences two types of outages: network (N) with P(N)=0.1 and power (P) with P(P)=0.05. They co-occur 1% of the time. (1) Are N and P independent? (2) If P(P) changes to 0.02 but co-occurrence remains 0.01, how does dependence change?",
+            "answer": "Independence check: P(N)P(P)=0.1×0.05=0.005 ≠ 0.01 ⇒ dependent. When P(P)=0.02, P(N)P(P)=0.002≠0.01, dependence increases. Indicates strong correlation between events."
+          }
+        ]
+      },
+      {
+        "name": "Conditional and Compositional Rules",
+        "questions": [
+          {
+            "difficulty": "Easy",
+            "question": "What does conditional probability mean in words, and how is it different from ordinary probability?",
+            "answer": "P(E|F) represents the probability that event E occurs given that F has already occurred. It restricts the sample space to only outcomes consistent with F. Ordinary probability considers all outcomes."
+          },
+          {
+            "difficulty": "Median",
+            "question": "You roll two dice. Let A = 'sum = 7' and B = 'first die = 3.' Compute P(A), P(B), P(A|B), and verify the chain rule P(A∩B)=P(A|B)P(B).",
+            "answer": "P(A)=6/36=1/6; P(B)=6/36=1/6; P(A|B)=1/6; P(A∩B)=1/36, which matches (1/6)*(1/6)."
+          },
+          {
+            "difficulty": "Difficult",
+            "question": "In a network, two routers A and B operate independently with reliabilities 0.9 and 0.8. The system works if at least one functions. (1) Use the complement rule to find P(system works). (2) If P(B|A)=0.9 and P(B|Aᶜ)=0.6, recompute and interpret.",
+            "answer": "Independent case: P(fail both)=0.1×0.2=0.02 ⇒ P(work)=1−0.02=0.98. Dependent case: P(B)=0.9×0.9+0.6×0.1=0.87 ⇒ P(fail both)=0.1×(1−0.87)=0.013 ⇒ P(work)=0.987. Shows effect of dependence on system reliability."
+          }
+        ]
+      },
+      {
+        "name": "Bayesian Inference and Applications",
+        "questions": [
+          {
+            "difficulty": "Easy",
+            "question": "State Bayes’ Theorem and explain each term in plain language.",
+            "answer": "Bayes’ Theorem: P(F|E)=P(E|F)P(F)/P(E). P(F) is the prior belief about F; P(E|F) is the likelihood of observing E if F is true; P(F|E) is the posterior—updated belief after seeing E."
+          },
+          {
+            "difficulty": "Median",
+            "question": "A coin is chosen at random: one is fair, one is double-headed. You flip once and observe heads. What is the probability you picked the double-headed coin?",
+            "answer": "Let F=double-headed. P(F)=0.5, P(E|F)=1, P(E|Fᶜ)=0.5. Then P(F|E)=[1×0.5]/[1×0.5+0.5×0.5]=2/3."
+          },
+          {
+            "difficulty": "Difficult",
+            "question": "A spam filter uses Bayes’ rule. 60% of all emails are spam. 20% of spam and 1% of non-spam emails contain the word 'Dear'. Given an email with 'Dear', what is the probability it is spam?",
+            "answer": "P(spam|Dear)=(0.2×0.6)/[(0.2×0.6)+(0.01×0.4)]=0.968. The presence of 'Dear' greatly raises posterior belief that the message is spam."
+          }
+        ]
+      }
+    ]
+  }
+  

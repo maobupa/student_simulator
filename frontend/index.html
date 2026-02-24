@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Simulator</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        /* ── Mastery Sliders ── */
+        .mastery-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .mastery-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .mastery-label { flex: 1; font-weight: 500; color: #333; }
+        .mastery-slider { flex: 2; margin: 0 15px; }
+        .mastery-value { width: 50px; text-align: center; font-weight: bold; color: #007bff; }
+
+        /* ── Control Bar ── */
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .oral-exam-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f0fff4;
+            border: 1px solid #c3e6cb;
+            border-radius: 6px;
+            padding: 6px 12px;
+        }
+
+        .turns-label { font-size: 14px; color: #333; font-weight: 500; }
+
+        .turns-input {
+            width: 52px;
+            padding: 4px 8px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-primary:hover:not(:disabled) { background: #0056b3; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-secondary:hover:not(:disabled) { background: #545b62; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-success:hover:not(:disabled) { background: #1e7e34; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-danger:hover:not(:disabled) { background: #c82333; }
+
+        /* ── Question / Response / Answer cards ── */
+        .question-section {
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .question-topic { font-size: 18px; font-weight: 600; color: #007bff; }
+
+        .question-difficulty {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .difficulty-easy     { background: #d4edda; color: #155724; }
+        .difficulty-median   { background: #fff3cd; color: #856404; }
+        .difficulty-difficult{ background: #f8d7da; color: #721c24; }
+
+        .question-text { font-size: 16px; line-height: 1.6; color: #333; }
+
+        .response-section { background: #f8f9fa; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+        .response-header  { font-weight: 600; margin-bottom: 10px; color: #333; }
+        .response-text    { background: white; padding: 15px; border-radius: 6px; border-left: 4px solid #007bff; line-height: 1.6; color: #333; }
+
+        .answer-section { background: #e8f5e8; border-radius: 8px; padding: 20px; }
+        .answer-header  { font-weight: 600; margin-bottom: 10px; color: #155724; }
+        .answer-text    { background: white; padding: 15px; border-radius: 6px; border-left: 4px solid #28a745; line-height: 1.6; color: #333; }
+
+        /* ── Question Selector ── */
+        .question-selector { background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .selector-row { display: flex; gap: 15px; margin-bottom: 15px; align-items: center; }
+        .selector-label { font-weight: 500; min-width: 120px; }
+        .selector-select { flex: 1; padding: 8px 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; }
+
+        /* ── Shared ── */
+        .loading { text-align: center; padding: 40px; color: #6c757d; }
+        .error   { background: #f8d7da; color: #721c24; padding: 15px; border-radius: 6px; margin-bottom: 20px; }
+
+        /* ── Adaptive Oral Exam ── */
+        .adaptive-exam { margin-top: 10px; }
+
+        .adaptive-exam-header {
+            background: linear-gradient(135deg, #1976d2, #42a5f5);
+            color: white;
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .exam-title { font-size: 20px; font-weight: 700; }
+        .exam-subtitle { font-size: 14px; opacity: 0.85; margin-top: 4px; }
+
+        .exam-progress-info { text-align: right; }
+        .exam-turn-count { font-size: 22px; font-weight: 700; }
+        .exam-turn-label { font-size: 13px; opacity: 0.85; }
+
+        .progress-bar-container {
+            width: 100%;
+            background: rgba(255,255,255,0.3);
+            border-radius: 4px;
+            height: 6px;
+            margin-top: 14px;
+        }
+
+        .progress-bar-fill {
+            background: white;
+            height: 6px;
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        /* Turn cards */
+        .turn-card {
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .turn-card-header {
+            background: #f1f3f5;
+            padding: 10px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .turn-number { font-weight: 700; font-size: 14px; color: #495057; text-transform: uppercase; letter-spacing: 0.5px; }
+        .turn-difficulty-tag {
+            font-size: 12px;
+            font-weight: 500;
+            padding: 2px 10px;
+            border-radius: 12px;
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .turn-card-body { padding: 18px; }
+
+        .turn-question {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            line-height: 1.5;
+            margin-bottom: 14px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .turn-response {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #444;
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 12px 16px;
+            border-radius: 0 6px 6px 0;
+            margin-bottom: 0;
+        }
+
+        /* Analysis section inside a turn card */
+        .analysis-section {
+            background: #fffbea;
+            border-top: 1px solid #ffe082;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .analysis-label { font-size: 12px; font-weight: 600; color: #7c6000; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .score-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .score-pill strong { color: #333; }
+
+        .question-type-badge {
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-left: auto;
+        }
+
+        .badge-harder    { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .badge-clarifying{ background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        .badge-simpler   { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .badge-unknown   { background: #e9ecef; color: #495057; border: 1px solid #dee2e6; }
+
+        /* Exam controls & completion */
+        .exam-action-row {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+
+        .exam-loading {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        .exam-complete-banner {
+            background: linear-gradient(135deg, #28a745, #5cb85c);
+            color: white;
+            border-radius: 10px;
+            padding: 24px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .exam-complete-banner h3 { margin: 0 0 6px; font-size: 22px; }
+        .exam-complete-banner p  { margin: 0 0 16px; opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const API_BASE = 'http://localhost:5000/api';
+
+        // ── Mastery Slider ──────────────────────────────────────────────────────
+        const MasterySlider = ({ label, value, onChange }) => (
+            <div className="mastery-item">
+                <div className="mastery-label">{label}</div>
+                <input
+                    type="range" min="0" max="100" value={value}
+                    onChange={(e) => onChange(parseInt(e.target.value))}
+                    className="mastery-slider"
+                />
+                <div className="mastery-value">{value}%</div>
+            </div>
+        );
+
+        // ── Difficulty badge class ──────────────────────────────────────────────
+        const getDifficultyClass = (difficulty) => {
+            switch (difficulty?.toLowerCase()) {
+                case 'easy':      return 'difficulty-easy';
+                case 'median':    return 'difficulty-median';
+                case 'difficult': return 'difficulty-difficult';
+                default:          return '';
+            }
+        };
+
+        // ── Question-type badge class ───────────────────────────────────────────
+        const getTypeBadgeClass = (type) => {
+            switch (type?.toUpperCase()) {
+                case 'HARDER':     return 'badge-harder';
+                case 'CLARIFYING': return 'badge-clarifying';
+                case 'SIMPLER':    return 'badge-simpler';
+                default:           return 'badge-unknown';
+            }
+        };
+
+        // ── Adaptive Turn Card ──────────────────────────────────────────────────
+        const TurnCard = ({ turn }) => (
+            <div className="turn-card">
+                <div className="turn-card-header">
+                    <span className="turn-number">Turn {turn.turn}</span>
+                    {turn.difficulty && (
+                        <span className="turn-difficulty-tag">{turn.difficulty}</span>
+                    )}
+                </div>
+                <div className="turn-card-body">
+                    <div className="turn-question">{turn.question}</div>
+                    <div className="turn-response">{turn.studentResponse}</div>
+                </div>
+                {turn.analysis && (
+                    <div className="analysis-section">
+                        <span className="analysis-label">Analysis</span>
+                        <span className="score-pill">
+                            Correctness: <strong>{turn.analysis.correctness}%</strong>
+                        </span>
+                        <span className="score-pill">
+                            Confidence: <strong>{turn.analysis.confidence}%</strong>
+                        </span>
+                        <span className={`question-type-badge ${getTypeBadgeClass(turn.analysis.question_type)}`}>
+                            → {turn.analysis.question_type}
+                        </span>
+                    </div>
+                )}
+            </div>
+        );
+
+        // ── Main App ────────────────────────────────────────────────────────────
+        const App = () => {
+            const [masteryLevels, setMasteryLevels]         = useState([80, 70, 60, 50]);
+            const [categories, setCategories]               = useState([]);
+            const [questions, setQuestions]                 = useState({});
+            const [currentQuestion, setCurrentQuestion]     = useState(null);
+            const [loading, setLoading]                     = useState(false);
+            const [error, setError]                         = useState(null);
+            const [showQuestionSelector, setShowQuestionSelector] = useState(false);
+            const [selectedTopic, setSelectedTopic]         = useState('');
+            const [selectedDifficulty, setSelectedDifficulty] = useState('');
+
+            // Adaptive oral exam state
+            const [adaptiveExam, setAdaptiveExam]   = useState(null);
+            const [adaptiveTurns, setAdaptiveTurns] = useState(3);
+
+            useEffect(() => {
+                loadCategories();
+                loadQuestions();
+            }, []);
+
+            const loadCategories = async () => {
+                try {
+                    const res  = await fetch(`${API_BASE}/categories`);
+                    const data = await res.json();
+                    if (data.success) setCategories(data.category_names);
+                } catch { setError('Failed to load categories'); }
+            };
+
+            const loadQuestions = async () => {
+                try {
+                    const res  = await fetch(`${API_BASE}/questions/list`);
+                    const data = await res.json();
+                    if (data.success) setQuestions(data.questions);
+                } catch { setError('Failed to load questions'); }
+            };
+
+            const handleMasteryChange = (index, value) => {
+                const next = [...masteryLevels];
+                next[index] = value;
+                setMasteryLevels(next);
+            };
+
+            // ── Random / Select question modes (unchanged) ──────────────────────
+            const getRandomQuestion = async () => {
+                setLoading(true); setError(null); setAdaptiveExam(null); setCurrentQuestion(null);
+                try {
+                    const res  = await fetch(`${API_BASE}/questions/random`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ mastery_levels: masteryLevels }),
+                    });
+                    const data = await res.json();
+                    if (data.success) setCurrentQuestion(data);
+                    else setError(data.error);
+                } catch { setError('Failed to get random question'); }
+                finally { setLoading(false); }
+            };
+
+            const getSelectedQuestion = async () => {
+                if (!selectedTopic || !selectedDifficulty) { setError('Please select both topic and difficulty'); return; }
+                setLoading(true); setError(null); setAdaptiveExam(null); setCurrentQuestion(null);
+                try {
+                    const res  = await fetch(`${API_BASE}/questions/select`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ mastery_levels: masteryLevels, topic: selectedTopic, difficulty: selectedDifficulty }),
+                    });
+                    const data = await res.json();
+                    if (data.success) { setCurrentQuestion(data); setShowQuestionSelector(false); }
+                    else setError(data.error);
+                } catch { setError('Failed to get selected question'); }
+                finally { setLoading(false); }
+            };
+
+            // ── Adaptive Oral Exam ──────────────────────────────────────────────
+            const startAdaptiveExam = async () => {
+                setLoading(true); setError(null); setCurrentQuestion(null); setAdaptiveExam(null);
+                const turns = Math.max(1, Math.min(10, adaptiveTurns || 3));
+                try {
+                    const res  = await fetch(`${API_BASE}/adaptive-exam/start`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ mastery_levels: masteryLevels, total_turns: turns }),
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        setAdaptiveExam({
+                            topic: data.topic,
+                            totalTurns: turns,
+                            history: [{ turn: 1, question: data.question, studentResponse: data.student_response, difficulty: 'Median', analysis: null }],
+                            isComplete: turns <= 1,
+                        });
+                    } else {
+                        setError(data.error);
+                    }
+                } catch { setError('Failed to start oral exam'); }
+                finally { setLoading(false); }
+            };
+
+            const proceedAdaptiveExam = async () => {
+                if (!adaptiveExam || adaptiveExam.isComplete || loading) return;
+                setLoading(true); setError(null);
+
+                const lastTurn = adaptiveExam.history[adaptiveExam.history.length - 1];
+                try {
+                    // Collect every question asked so far so the backend can seed
+                    // QuestioningPolicy's used_questions and conversation_history,
+                    // preventing the same question from appearing in multiple turns.
+                    const previousQuestions = adaptiveExam.history.map(t => t.question);
+
+                    const res  = await fetch(`${API_BASE}/adaptive-exam/next`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            mastery_levels: masteryLevels,
+                            topic: adaptiveExam.topic,
+                            question: lastTurn.question,
+                            student_response: lastTurn.studentResponse,
+                            previous_questions: previousQuestions,
+                            // Restore the difficulty level reached at the end of this turn
+                            // so the policy doesn't reset to Median on each new request.
+                            current_difficulty: lastTurn.difficulty,
+                        }),
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        const newTurnNum = adaptiveExam.history.length + 1;
+                        const updatedHistory = [
+                            // Attach analysis to the turn we just evaluated
+                            ...adaptiveExam.history.slice(0, -1),
+                            { ...lastTurn, analysis: data.analysis },
+                            // New turn
+                            {
+                                turn: newTurnNum,
+                                question: data.next_question,
+                                studentResponse: data.next_student_response,
+                                difficulty: data.analysis.next_difficulty,
+                                analysis: null,
+                            },
+                        ];
+                        setAdaptiveExam({
+                            ...adaptiveExam,
+                            history: updatedHistory,
+                            isComplete: newTurnNum >= adaptiveExam.totalTurns,
+                        });
+                    } else {
+                        setError(data.error);
+                    }
+                } catch { setError('Failed to get next question'); }
+                finally { setLoading(false); }
+            };
+
+            const cancelAdaptiveExam = () => setAdaptiveExam(null);
+
+            // ── Render ──────────────────────────────────────────────────────────
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1>Student Simulator</h1>
+                        <p>Simulate student responses based on mastery levels across probability concepts</p>
+                    </div>
+
+                    {error && <div className="error">{error}</div>}
+
+                    {/* Mastery Sliders */}
+                    <div className="mastery-section">
+                        <h3>Student Mastery Levels</h3>
+                        {categories.map((cat, i) => (
+                            <MasterySlider key={i} label={cat} value={masteryLevels[i]}
+                                onChange={(v) => handleMasteryChange(i, v)} />
+                        ))}
+                    </div>
+
+                    {/* Mode Controls */}
+                    <div className="controls">
+                        <button className="btn btn-primary" onClick={getRandomQuestion} disabled={loading}>
+                            Random Question
+                        </button>
+                        <button className="btn btn-secondary" onClick={() => { setShowQuestionSelector(!showQuestionSelector); setAdaptiveExam(null); }}>
+                            Select Question
+                        </button>
+
+                        {/* Oral Exam + turns config grouped together */}
+                        <div className="oral-exam-group">
+                            <button className="btn btn-success" onClick={startAdaptiveExam} disabled={loading}>
+                                Start Oral Exam
+                            </button>
+                            <span className="turns-label">Turns:</span>
+                            <input
+                                type="number" min="1" max="10"
+                                value={adaptiveTurns}
+                                onChange={(e) => setAdaptiveTurns(Math.max(1, Math.min(10, parseInt(e.target.value) || 3)))}
+                                className="turns-input"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Question Selector Panel */}
+                    {showQuestionSelector && (
+                        <div className="question-selector">
+                            <h4>Select Question</h4>
+                            <div className="selector-row">
+                                <div className="selector-label">Topic:</div>
+                                <select className="selector-select" value={selectedTopic}
+                                    onChange={(e) => setSelectedTopic(e.target.value)}>
+                                    <option value="">Select a topic</option>
+                                    {Object.keys(questions).map(t => <option key={t} value={t}>{t}</option>)}
+                                </select>
+                            </div>
+                            <div className="selector-row">
+                                <div className="selector-label">Difficulty:</div>
+                                <select className="selector-select" value={selectedDifficulty}
+                                    onChange={(e) => setSelectedDifficulty(e.target.value)}>
+                                    <option value="">Select difficulty</option>
+                                    <option value="Easy">Easy</option>
+                                    <option value="Median">Median</option>
+                                    <option value="Difficult">Difficult</option>
+                                </select>
+                            </div>
+                            <button className="btn btn-primary" onClick={getSelectedQuestion} disabled={loading}>
+                                Get Question
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Loading (non-exam mode) */}
+                    {loading && !adaptiveExam && <div className="loading">Loading…</div>}
+
+                    {/* ── Adaptive Oral Exam View ── */}
+                    {adaptiveExam && (
+                        <div className="adaptive-exam">
+                            {/* Header */}
+                            <div className="adaptive-exam-header">
+                                <div>
+                                    <div className="exam-title">Oral Exam</div>
+                                    <div className="exam-subtitle">Topic: {adaptiveExam.topic}</div>
+                                    <div className="progress-bar-container">
+                                        <div className="progress-bar-fill"
+                                            style={{ width: `${(adaptiveExam.history.length / adaptiveExam.totalTurns) * 100}%` }} />
+                                    </div>
+                                </div>
+                                <div className="exam-progress-info">
+                                    <div className="exam-turn-count">{adaptiveExam.history.length} / {adaptiveExam.totalTurns}</div>
+                                    <div className="exam-turn-label">turns</div>
+                                </div>
+                            </div>
+
+                            {/* Turn history */}
+                            {adaptiveExam.history.map((turn) => (
+                                <TurnCard key={turn.turn} turn={turn} />
+                            ))}
+
+                            {/* In-exam loading */}
+                            {loading && <div className="exam-loading">Analyzing response and generating next question…</div>}
+
+                            {/* Controls */}
+                            {!loading && !adaptiveExam.isComplete && (
+                                <div className="exam-action-row">
+                                    <button className="btn btn-danger" onClick={cancelAdaptiveExam}>End Exam</button>
+                                    <button className="btn btn-success" onClick={proceedAdaptiveExam}>
+                                        Next Question →
+                                    </button>
+                                </div>
+                            )}
+
+                            {/* Completion banner */}
+                            {adaptiveExam.isComplete && (
+                                <div className="exam-complete-banner">
+                                    <h3>Exam Complete 🎓</h3>
+                                    <p>All {adaptiveExam.totalTurns} turns finished. Review the conversation history above.</p>
+                                    <button className="btn btn-primary" onClick={cancelAdaptiveExam}>
+                                        Start New Exam
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* ── Single Question View (Random / Select) ── */}
+                    {!adaptiveExam && currentQuestion && (
+                        <div>
+                            <div className="question-section">
+                                <div className="question-header">
+                                    <div className="question-topic">{currentQuestion.question.topic}</div>
+                                    <div className={`question-difficulty ${getDifficultyClass(currentQuestion.question.difficulty)}`}>
+                                        {currentQuestion.question.difficulty}
+                                    </div>
+                                </div>
+                                <div className="question-text">{currentQuestion.question.question}</div>
+                            </div>
+
+                            <div className="response-section">
+                                <div className="response-header">Student Response:</div>
+                                <div className="response-text">{currentQuestion.student_response}</div>
+                            </div>
+
+                            <div className="answer-section">
+                                <div className="answer-header">Reference Answer:</div>
+                                <div className="answer-text">{currentQuestion.question.answer}</div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
