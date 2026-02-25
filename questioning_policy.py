@@ -124,7 +124,7 @@ class QuestioningPolicy:
         """
         
         # Apply the questioning policy and update difficulty level
-        if confidence_score >= 70 and correctness_score >= 70:
+        if confidence_score > 50 and correctness_score > 50:
             # Harder questions - move up difficulty
             self._update_difficulty_level("up")
             return self._generate_harder_question(current_question, topic, student_response)
